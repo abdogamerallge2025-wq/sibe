@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "A real customer food order submitted through Pizzeria El Bahja.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9-]+$",
+          "description": "Short human-readable order reference code."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Authenticated user UID if signed in when ordering, or null for guest orders."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Customer full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 13,
+          "pattern": "^(\\+213|0)[567][0-9]{8}$",
+          "description": "Valid Algerian mobile phone number."
+        },
+        "fulfillment": {
+          "type": "string",
+          "enum": ["delivery", "pickup"],
+          "description": "Order fulfillment method."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Delivery address (required when fulfillment is delivery)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional preparation or delivery instructions."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of ordered line items (1 to 20 items)."
+        },
+        "totalDzd": {
+          "type": "number",
+          "description": "Total order price in Algerian dinars (DZD)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "preparing", "ready", "delivered", "cancelled"],
+          "description": "Current lifecycle status of the order."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar", "fr"],
+          "description": "Language used when submitting the order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last status update."
+        }
+      },
+      "required": [
+        "orderCode",
+        "ownerId",
+        "customerName",
+        "customerPhone",
+        "fulfillment",
+        "address",
+        "notes",
+        "items",
+        "totalDzd",
+        "status",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted administrator marker document managed outside the client SDK.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Real customer orders containing PII (phone, address). Readable only by verified admins or the authenticated order owner."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Trusted admin allowlist. Client writes are forbidden."
+    }
+  }
+}

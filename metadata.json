@@ -1,0 +1,6 @@
+{
+  "name": "Pizzeria El Bahja | بيتزيريا البهجة",
+  "description": "بيتزيريا البهجة في بشار — اكتشفوا أجواءنا ونكهاتنا، وتواصلوا معنا للوصول إلى المطعم.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
